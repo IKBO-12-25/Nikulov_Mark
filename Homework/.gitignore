@@ -1,0 +1,3 @@
+build/
+*.xml
+.DS_Store
