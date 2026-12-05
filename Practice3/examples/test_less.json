@@ -1,0 +1,15 @@
+[
+    {"command": "LOAD_CONST", "value": 10},
+    {"command": "WRITE", "address": 3000},
+
+    {"command": "LOAD_CONST", "value": 20},
+    {"command": "WRITE", "address": 3004},
+
+    {"command": "LOAD_CONST", "value": 10},
+    {"command": "LESS", "address": 3004},
+    {"command": "WRITE", "address": 3008},
+
+    {"command": "LOAD_CONST", "value": 20},
+    {"command": "LESS", "address": 3000},
+    {"command": "WRITE", "address": 3012}
+]
