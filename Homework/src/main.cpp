@@ -147,9 +147,13 @@ public:
             skipNewlines();
             if (check(Kind::End)) break;
             const Token name = expect(Kind::Identifier, "ожидалось имя константы");
-            if (!validConstantName(name.text))
-                fail(name, "имя должно начинаться с _ или заглавной латинской буквы");
-            if (constants_.count(name.text)) fail(name, "константа уже объявлена: " + name.text);
+            if (!validConstantName(name.text)) {
+                fail(name,
+                     "имя должно начинаться с _ или заглавной латинской буквы");
+            }
+            if (constants_.count(name.text)) {
+                fail(name, "константа уже объявлена: " + name.text);
+            }
             expect(Kind::Assign, "после имени ожидается оператор <-");
             Value value = parseValue();
             if (!check(Kind::Newline) && !check(Kind::End))
@@ -200,7 +204,8 @@ private:
         if (check(Kind::Dollar)) return parseExpression();
         if (check(Kind::Number)) return parseNumber(take());
         if (check(Kind::Identifier)) return lookup(take());
-        fail(current(), "ожидалось число, массив или выражение между знаками $");
+        fail(current(),
+             "ожидалось число, массив или выражение между знаками $");
     }
 
     Value parseArray() {
@@ -218,9 +223,12 @@ private:
                 take();
                 break;
             }
-            expect(Kind::Comma, "между элементами массива ожидается запятая");
+            expect(Kind::Comma,
+                   "между элементами массива ожидается запятая");
             skipNewlines();
-            if (check(Kind::RightParen)) fail(current(), "после запятой ожидается значение");
+            if (check(Kind::RightParen)) {
+                fail(current(), "после запятой ожидается значение");
+            }
         }
         return Value::array(std::move(items));
     }
@@ -233,9 +241,13 @@ private:
             const bool hasParentheses = check(Kind::LeftParen);
             if (hasParentheses) take();
             const long long first = parseExpressionOperand().number;
-            if (hasParentheses) expect(Kind::Comma, "в max() между аргументами нужна запятая");
+            if (hasParentheses) {
+                expect(Kind::Comma, "в max() между аргументами нужна запятая");
+            }
             const long long second = parseExpressionOperand().number;
-            if (hasParentheses) expect(Kind::RightParen, "в max() ожидалась закрывающая скобка");
+            if (hasParentheses) {
+                expect(Kind::RightParen, "в max() ожидалась закрывающая скобка");
+            }
             skipNewlines();
             expect(Kind::Dollar, "выражение должно завершаться знаком $");
             return Value::scalar(std::max(first, second));
@@ -263,17 +275,22 @@ private:
         if (check(Kind::Dollar)) return parseExpression();
         if (check(Kind::Number)) return parseNumber(take());
         if (check(Kind::Identifier)) return lookup(take());
-        fail(current(), "ожидалось число, имя константы или вложенное выражение");
+        fail(current(),
+             "ожидалось число, имя константы или вложенное выражение");
     }
 
     Value parseNumber(const Token& token) const {
         if (token.text.size() < 3 || token.text[0] != '0' ||
             (token.text[1] != 'o' && token.text[1] != 'O'))
-            fail(token, "число должно быть записано в восьмеричной форме 0o...");
+            fail(token,
+                 "число должно быть записано в восьмеричной форме "
+                 "0o...");
         long long value = 0;
         for (std::size_t i = 2; i < token.text.size(); ++i) {
             const char digit = token.text[i];
-            if (digit < '0' || digit > '7') fail(token, "в восьмеричном числе допустимы цифры 0-7");
+            if (digit < '0' || digit > '7') {
+                fail(token, "в восьмеричном числе допустимы цифры 0-7");
+            }
             const int part = digit - '0';
             if (value > (std::numeric_limits<long long>::max() - part) / 8)
                 fail(token, "слишком большое целое число");
@@ -285,7 +302,11 @@ private:
     Value lookup(const Token& name) const {
         const auto it = constants_.find(name.text);
         if (it == constants_.end()) fail(name, "неизвестная константа: " + name.text);
-        if (it->second.isArray) fail(name, "массив нельзя использовать в арифметическом выражении");
+        if (it->second.isArray) {
+            fail(name,
+                 "массив нельзя использовать в арифметическом "
+                 "выражении");
+        }
         return it->second;
     }
 
@@ -343,7 +364,10 @@ int main(int argc, char* argv[]) {
         const auto constants = parser.parse();
 
         std::ofstream output(argv[2]);
-        if (!output) throw std::runtime_error("не удалось открыть выходной файл: " + std::string(argv[2]));
+        if (!output) {
+            throw std::runtime_error("не удалось открыть выходной файл: " +
+                                     std::string(argv[2]));
+        }
         writeXml(output, constants);
         if (!output) throw std::runtime_error("ошибка записи XML-файла");
     } catch (const std::exception& error) {
