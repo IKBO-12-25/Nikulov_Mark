@@ -1,0 +1,22 @@
+[
+    {"command": "LOAD_CONST", "value": 11},
+    {"command": "WRITE", "address": 1000},
+
+    {"command": "LOAD_CONST", "value": 22},
+    {"command": "WRITE", "address": 1004},
+
+    {"command": "LOAD_CONST", "value": 33},
+    {"command": "WRITE", "address": 1008},
+
+    {"command": "LOAD_CONST", "value": 1000},
+    {"command": "READ", "offset": 0},
+    {"command": "WRITE", "address": 2000},
+
+    {"command": "LOAD_CONST", "value": 1004},
+    {"command": "READ", "offset": 0},
+    {"command": "WRITE", "address": 2004},
+
+    {"command": "LOAD_CONST", "value": 1008},
+    {"command": "READ", "offset": 0},
+    {"command": "WRITE", "address": 2008}
+]
