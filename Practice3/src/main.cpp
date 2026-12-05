@@ -1,6 +1,8 @@
 
+#include <array>
 #include <cstdint>
 #include <fstream>
+#include <iomanip>
 #include <iostream>
 #include <limits>
 #include <regex>
@@ -13,6 +15,8 @@ struct Instruction {
     std::uint8_t opcode;
     std::uint32_t operand;
 };
+
+using MachineCode = std::array<std::uint8_t, 5>;
 
 std::uint32_t getMaxOperand(const std::string& command) {
     if (command == "LOAD_CONST") {
@@ -64,7 +68,7 @@ std::string getOperandName(const std::string& command) {
 
 Instruction parseInstruction(const std::string& object) {
     const std::regex commandPattern(
-        R"REGEX("command"\s*:\s*"([A-Z_]+)")REGEX"    
+        R"REGEX("command"\s*:\s*"([A-Z_]+)")REGEX"
     );
 
     std::smatch commandMatch;
@@ -129,18 +133,73 @@ std::vector<Instruction> assemble(const std::string& source) {
     return instructions;
 }
 
-void printIntermediateRepresentation(
+MachineCode translateInstruction(const Instruction& instruction) {
+    MachineCode bytes{};
+
+    bytes[0] = instruction.opcode;
+
+    for (std::size_t i = 0; i < 4; ++i) {
+        bytes[i + 1] = static_cast<std::uint8_t>(
+            (instruction.operand >> (i * 8U)) & 0xFFU
+        );
+    }
+
+    return bytes;
+}
+
+std::vector<MachineCode> translateProgram(
     const std::vector<Instruction>& instructions
 ) {
-    for (std::size_t i = 0; i < instructions.size(); ++i) {
-        const auto& instruction = instructions[i];
+    std::vector<MachineCode> machineCode;
 
-        std::cout << "Instruction " << i << ":\n";
-        std::cout << "  command: " << instruction.command << '\n';
-        std::cout << "  A: " << static_cast<int>(instruction.opcode)
-                  << '\n';
-        std::cout << "  B: " << instruction.operand << "\n\n";
+    for (const auto& instruction : instructions) {
+        machineCode.push_back(translateInstruction(instruction));
     }
+
+    return machineCode;
+}
+
+void writeBinary(
+    const std::string& path,
+    const std::vector<MachineCode>& machineCode
+) {
+    std::ofstream output(path, std::ios::binary);
+
+    if (!output) {
+        throw std::runtime_error("Cannot open output file: " + path);
+    }
+
+    for (const auto& instruction : machineCode) {
+        output.write(
+            reinterpret_cast<const char*>(instruction.data()),
+            static_cast<std::streamsize>(instruction.size())
+        );
+    }
+
+    if (!output) {
+        throw std::runtime_error("Failed to write binary file");
+    }
+}
+
+void printMachineCode(const std::vector<MachineCode>& machineCode) {
+    for (const auto& instruction : machineCode) {
+        for (std::size_t i = 0; i < instruction.size(); ++i) {
+            if (i != 0) {
+                std::cout << ' ';
+            }
+
+            std::cout << "0x"
+                      << std::uppercase
+                      << std::hex
+                      << std::setw(2)
+                      << std::setfill('0')
+                      << static_cast<int>(instruction[i]);
+        }
+
+        std::cout << '\n';
+    }
+
+    std::cout << std::dec;
 }
 
 int main(int argc, char* argv[]) {
@@ -160,8 +219,6 @@ int main(int argc, char* argv[]) {
         return 1;
     }
 
-    (void)outputPath;
-
     try {
         std::ifstream input(inputPath);
 
@@ -175,12 +232,15 @@ int main(int argc, char* argv[]) {
         );
 
         const auto instructions = assemble(source);
+        const auto machineCode = translateProgram(instructions);
+
+        writeBinary(outputPath, machineCode);
+
+        std::cout << "Assembled commands: "
+                  << machineCode.size() << '\n';
 
         if (testMode) {
-            printIntermediateRepresentation(instructions);
-        } else {
-            std::cout << "Assembled commands: "
-                      << instructions.size() << '\n';
+            printMachineCode(machineCode);
         }
     } catch (const std::exception& error) {
         std::cerr << "Assembler error: " << error.what() << '\n';

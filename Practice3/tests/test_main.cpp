@@ -1,27 +1,15 @@
 
 #include <cstdlib>
+#include <cstdint>
 #include <fstream>
 #include <iostream>
 #include <iterator>
 #include <string>
 #include <vector>
 
-bool containsAll(
-    const std::string& output,
-    const std::vector<std::string>& expected
-) {
-    for (const auto& value : expected) {
-        if (output.find(value) == std::string::npos) {
-            return false;
-        }
-    }
-
-    return true;
-}
-
 int main() {
     const std::string inputPath = "build/test_input.json";
-    const std::string outputPath = "build/test_output.txt";
+    const std::string binaryPath = "build/test_output.bin";
 
     {
         std::ofstream input(inputPath);
@@ -40,47 +28,37 @@ int main() {
     }
 
     const std::string command =
-        "./build/uvm " + inputPath +
-        " build/unused.bin --test > " + outputPath;
+        "./build/uvm " + inputPath + " " + binaryPath;
 
     if (std::system(command.c_str()) != 0) {
         std::cerr << "Assembler execution failed\n";
         return 1;
     }
 
-    std::ifstream outputFile(outputPath);
+    std::ifstream binary(binaryPath, std::ios::binary);
 
-    if (!outputFile) {
-        std::cerr << "Cannot read assembler output\n";
+    if (!binary) {
+        std::cerr << "Cannot open binary output\n";
         return 1;
     }
 
-    const std::string output(
-        (std::istreambuf_iterator<char>(outputFile)),
-        std::istreambuf_iterator<char>()
+    const std::vector<std::uint8_t> actual(
+        std::istreambuf_iterator<char>(binary),
+        {}
     );
 
-    const std::vector<std::string> expected = {
-        "command: LOAD_CONST",
-        "A: 136",
-        "B: 557",
-        "command: READ",
-        "A: 203",
-        "B: 302",
-        "command: WRITE",
-        "A: 182",
-        "B: 127",
-        "command: LESS",
-        "A: 59",
-        "B: 555"
+    const std::vector<std::uint8_t> expected = {
+        0x88, 0x2D, 0x02, 0x00, 0x00,
+        0xCB, 0x2E, 0x01, 0x00, 0x00,
+        0xB6, 0x7F, 0x00, 0x00, 0x00,
+        0x3B, 0x2B, 0x02, 0x00, 0x00
     };
 
-    if (!containsAll(output, expected)) {
-        std::cerr << "IR test failed\n";
-        std::cerr << output;
+    if (actual != expected) {
+        std::cerr << "Machine code test failed\n";
         return 1;
     }
 
-    std::cout << "All assembler tests passed!\n";
+    std::cout << "All machine code tests passed!\n";
     return 0;
 }
