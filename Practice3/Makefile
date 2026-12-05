@@ -1,31 +1,31 @@
+
 CXX = g++
 CXXFLAGS = -std=c++17 -Wall -Wextra -Wpedantic
+
 BUILD_DIR = build
+SOURCE_DIR = src
+TEST_DIR = tests
 
-SOURCE_FILES = $(wildcard src/*.cpp)
-TEST_FILES = $(wildcard tests/*.cpp)
+SOURCES = $(wildcard $(SOURCE_DIR)/*.cpp)
 
-TARGET = $(BUILD_DIR)/uvm
-TEST_TARGET = $(BUILD_DIR)/tests
+.PHONY: all test clean run
 
-.PHONY: all clean test run
-
-all: $(TARGET)
+all: $(BUILD_DIR)/uvm
 
 $(BUILD_DIR):
 	mkdir -p $(BUILD_DIR)
 
-$(TARGET): $(SOURCE_FILES) | $(BUILD_DIR)
-	$(CXX) $(CXXFLAGS) $(SOURCE_FILES) -o $(TARGET)
+$(BUILD_DIR)/uvm: $(SOURCES) | $(BUILD_DIR)
+	$(CXX) $(CXXFLAGS) $(SOURCES) -o $@
 
-$(TEST_TARGET): $(TEST_FILES) | $(BUILD_DIR)
-	$(CXX) $(CXXFLAGS) $(TEST_FILES) -o $(TEST_TARGET)
+$(BUILD_DIR)/tests: $(TEST_DIR)/test_main.cpp | $(BUILD_DIR)
+	$(CXX) $(CXXFLAGS) $< -o $@
 
-test: $(TEST_TARGET)
-	./$(TEST_TARGET)
+test: $(BUILD_DIR)/uvm $(BUILD_DIR)/tests
+	./$(BUILD_DIR)/tests
 
-run: $(TARGET)
-	./$(TARGET)
+run: $(BUILD_DIR)/uvm
+	./$(BUILD_DIR)/uvm examples/specification.json output.bin --test
 
 clean:
 	rm -rf $(BUILD_DIR)

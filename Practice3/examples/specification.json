@@ -1,0 +1,6 @@
+[
+    {"command": "LOAD_CONST", "value": 557},
+    {"command": "READ", "offset": 302},
+    {"command": "WRITE", "address": 127},
+    {"command": "LESS", "address": 555}
+]
