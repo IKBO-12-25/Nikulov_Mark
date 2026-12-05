@@ -1,0 +1,31 @@
+
+[
+    {"command": "LOAD_CONST", "value": 1},
+    {"command": "WRITE", "address": 5000},
+    {"command": "LOAD_CONST", "value": 5},
+    {"command": "WRITE", "address": 5004},
+    {"command": "LOAD_CONST", "value": 9},
+    {"command": "WRITE", "address": 5008},
+
+    {"command": "LOAD_CONST", "value": 2},
+    {"command": "WRITE", "address": 5100},
+    {"command": "LOAD_CONST", "value": 4},
+    {"command": "WRITE", "address": 5104},
+    {"command": "LOAD_CONST", "value": 9},
+    {"command": "WRITE", "address": 5108},
+
+    {"command": "LOAD_CONST", "value": 5000},
+    {"command": "READ", "offset": 0},
+    {"command": "LESS", "address": 5100},
+    {"command": "WRITE", "address": 5000},
+
+    {"command": "LOAD_CONST", "value": 5004},
+    {"command": "READ", "offset": 0},
+    {"command": "LESS", "address": 5104},
+    {"command": "WRITE", "address": 5004},
+
+    {"command": "LOAD_CONST", "value": 5008},
+    {"command": "READ", "offset": 0},
+    {"command": "LESS", "address": 5108},
+    {"command": "WRITE", "address": 5008}
+]
